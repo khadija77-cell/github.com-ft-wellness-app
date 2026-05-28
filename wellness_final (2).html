@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#667eea">
+<meta name="mobile-web-app-capable" content="yes">
+<title>WellnessReminder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:#0f0c29;min-height:100vh;overflow-x:hidden;color:white}
+.bg{position:fixed;inset:0;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);z-index:0}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 12px 100px}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:16px;padding-top:10px}
+.header h1{font-size:26px;font-weight:900;background:linear-gradient(90deg,#a78bfa,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
+.header p{font-size:12px;opacity:.7}
+.date-bar{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);border-radius:12px;padding:8px 14px;font-size:12px;text-align:center;margin-bottom:14px;color:rgba(255,255,255,.8)}
+
+/* XP BAR */
+.xp-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.xp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.level-badge{background:linear-gradient(135deg,#a78bfa,#60a5fa);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+.xp-label{font-size:11px;opacity:.6}
+.xp-bar-wrap{height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
+.xp-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#a78bfa,#60a5fa);transition:width .6s}
+.xp-pts{font-size:11px;opacity:.6;text-align:right;margin-top:4px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;text-align:center}
+.stat-num{font-size:18px;font-weight:800}
+.stat-label{font-size:9px;opacity:.6;margin-top:2px}
+
+/* TABS */
+.tab-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tab-row::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;padding:8px 12px;border:1px solid rgba(255,255,255,.15);border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);white-space:nowrap;transition:all .2s}
+.tab-btn.active{background:linear-gradient(135deg,#a78bfa,#60a5fa);border-color:transparent;color:white}
+
+/* CARDS */
+.glass-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin-bottom:12px;backdrop-filter:blur(10px)}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* STEPS */
+.steps-big{text-align:center;margin:8px 0 14px}
+.steps-num{font-size:52px;font-weight:900;background:linear-gradient(90deg,#34d399,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.steps-label{font-size:12px;opacity:.6;margin-top:2px}
+.steps-circle{width:160px;height:160px;margin:0 auto 12px;position:relative}
+.steps-circle svg{transform:rotate(-90deg)}
+.steps-circle-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.steps-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.step-btn{padding:10px 6px;border:none;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.1);color:white;transition:all .2s}
+.step-btn:active{transform:scale(.95)}
+
+/* HABITS */
+.section-lbl{font-size:11px;font-weight:700;opacity:.5;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;margin-top:4px}
+.habits-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.habit-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.habit-card.done{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.habit-card:active{transform:scale(.97)}
+.habit-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.habit-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.habit-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-size:12px}
+.habit-check.active{background:#34d399;border-color:#34d399}
+.habit-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.habit-streak{font-size:10px;opacity:.5;display:flex;align-items:center;gap:3px}
+.habit-bar{height:2px;background:rgba(255,255,255,.1);border-radius:10px;margin-top:6px;overflow:hidden}
+.habit-bar-fill{height:100%;border-radius:10px;transition:width .5s}
+
+/* SCREEN TIME */
+.budget-display{display:flex;justify-content:space-between;margin-bottom:10px}
+.budget-item{text-align:center}
+.budget-num{font-size:22px;font-weight:800}
+.budget-lbl{font-size:10px;opacity:.5;margin-top:2px}
+.budget-bar-wrap{height:10px;background:rgba(255,255,255,.1);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.budget-bar-fill{height:100%;border-radius:10px;transition:width .6s,background .4s}
+.action-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.action-btn{padding:11px;border:none;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.action-btn:active{transform:scale(.97)}
+.btn-danger{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.btn-success{background:rgba(52,211,153,.2);color:#34d399;border:1px solid rgba(52,211,153,.3)}
+.btn-info{background:rgba(96,165,250,.2);color:#60a5fa;border:1px solid rgba(96,165,250,.3)}
+.btn-purple{background:rgba(167,139,250,.2);color:#a78bfa;border:1px solid rgba(167,139,250,.3)}
+.detox-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.detox-row:last-child{border-bottom:none}
+.detox-lbl{font-size:12px;font-weight:500}
+.detox-sub{font-size:10px;opacity:.5;margin-top:1px}
+.toggle{width:42px;height:24px;background:rgba(255,255,255,.15);border-radius:12px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0}
+.toggle.on{background:linear-gradient(90deg,#a78bfa,#60a5fa)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:white;border-radius:50%;top:2px;left:2px;transition:left .3s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle.on::after{left:20px}
+.alarm{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);border-radius:12px;padding:12px;margin-bottom:12px;display:none;align-items:center;gap:10px;font-size:12px;color:#f87171;font-weight:600}
+.alarm.show{display:flex}
+
+/* POMODORO */
+.pomo-timer{font-size:64px;font-weight:900;text-align:center;background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin:12px 0}
+.pomo-label{text-align:center;font-size:12px;opacity:.6;margin-bottom:14px}
+.pomo-btns{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.pomo-btn{padding:12px 24px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer}
+.pomo-start{background:linear-gradient(135deg,#a78bfa,#60a5fa);color:white}
+.pomo-reset{background:rgba(255,255,255,.1);color:white}
+.pomo-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.pomo-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s}
+.pomo-dot.done{background:#a78bfa}
+
+/* BADGES */
+.badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;text-align:center;transition:all .3s}
+.badge-card.unlocked{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.1)}
+.badge-icon{font-size:28px;margin-bottom:6px;filter:grayscale(1);transition:filter .3s}
+.badge-card.unlocked .badge-icon{filter:none}
+.badge-name{font-size:10px;font-weight:600;opacity:.6}
+.badge-card.unlocked .badge-name{opacity:1;color:#a78bfa}
+
+/* WEEKLY */
+.week-bars{display:flex;align-items:flex-end;justify-content:space-between;height:80px;gap:4px;margin-top:8px}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.week-bar{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#a78bfa,#60a5fa);min-height:4px;transition:height .5s}
+.week-day{font-size:9px;opacity:.5}
+
+/* NOTIF */
+.notif{position:fixed;top:14px;right:10px;left:10px;background:rgba(30,27,75,.95);border:1px solid rgba(167,139,250,.4);border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:9999;transform:translateY(-150px);transition:transform .4s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:flex-start;gap:10px;backdrop-filter:blur(20px)}
+.notif.show{transform:translateY(0)}
+.notif.urgent{border-color:rgba(239,68,68,.6)}
+.notif-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.notif-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.notif-text{font-size:11px;opacity:.7;line-height:1.4}
+.notif-close{position:absolute;top:8px;right:10px;font-size:16px;opacity:.4;cursor:pointer;background:none;border:none;color:white;padding:4px}
+
+/* PERMISSION BTN */
+.perm-btn{display:block;width:100%;padding:13px;background:linear-gradient(135deg,#a78bfa,#60a5fa);color:white;border:none;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px;letter-spacing:.3px}
+
+/* SETTINGS */
+.set-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.set-row:last-child{border-bottom:none}
+.set-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.set-name{font-size:12px;font-weight:500;flex:1;opacity:.9}
+input[type="time"]{font-size:11px;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 7px;color:white;background:rgba(255,255,255,.1);width:85px}
+select{font-size:12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 8px;background:rgba(255,255,255,.1);color:white}
+
+/* HISTORY */
+.hist-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.hist-name{font-size:12px;font-weight:500}
+.hist-time{font-size:10px;opacity:.5}
+.hist-status{margin-left:auto;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.empty{text-align:center;opacity:.4;padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <div class="header">
+    <h1>✨ WELLNESS PRO</h1>
+    <p id="motivQuote"></p>
+  </div>
+  <div class="date-bar" id="dateBar"></div>
+
+  <!-- XP -->
+  <div class="xp-card">
+    <div class="xp-top">
+      <div class="level-badge" id="levelBadge">⚡ Niveau 1</div>
+      <div class="xp-label" id="xpLabel">0 / 100 XP</div>
+    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+    <div class="xp-pts" id="xpPts">Accomplis des habitudes pour gagner de l'XP !</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="s1">0</div><div class="stat-label">Accomplis</div></div>
+    <div class="stat-card"><div class="stat-num" id="s2">0</div><div class="stat-label">En attente</div></div>
+    <div class="stat-card"><div class="stat-num" id="s3" style="color:#fbbf24">0🔥</div><div class="stat-label">Streak max</div></div>
+    <div class="stat-card"><div class="stat-num" id="s4">0%</div><div class="stat-label">Score</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('dash')">🏠 Accueil</button>
+    <button class="tab-btn" onclick="showTab('steps')">👣 Pas</button>
+    <button class="tab-btn" onclick="showTab('screen')">📵 Écrans</button>
+    <button class="tab-btn" onclick="showTab('focus')">🎯 Focus</button>
+    <button class="tab-btn" onclick="showTab('badges')">🏆 Badges</button>
+    <button class="tab-btn" onclick="showTab('settings')">⚙️ Réglages</button>
+    <button class="tab-btn" onclick="showTab('history')">📋 Historique</button>
+  </div>
+
+  <!-- ACCUEIL -->
+  <div id="tab-dash">
+    <button class="perm-btn" id="permBtn" onclick="askPermission()">🔔 Activer les notifications</button>
+    <div id="allHabits"></div>
+    <div class="glass-card">
+      <div class="card-title">📊 Semaine</div>
+      <div class="week-bars" id="weekBars"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px" id="weekDays"></div>
+    </div>
+  </div>
+
+  <!-- PAS -->
+  <div id="tab-steps" style="display:none">
+    <div class="glass-card">
+      <div class="card-title">👣 Compteur de pas</div>
+      <div class="steps-circle">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/>
+          <circle cx="80" cy="80" r="65" fill="none" stroke="url(#grad)" stroke-width="10" stroke-linecap="round" id="stepCircle" stroke-dasharray="408" stroke-dashoffset="408"/>
+          <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#34d399"/><stop offset="100%" style="stop-color:#60a5fa"/></linearGradient></defs>
+        </svg>
+        <div class="steps-circle-text">
+          <div class="steps-num" id="stepsNum">0</div>
+          <div class="steps-label">/ <span id="stepsGoal">8000</span> pas</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:12px;opacity:.6;margin-bottom:14px" id="stepsPct">0% de l'objectif</div>
+      <div class="steps-btns">
+        <button class="step-btn" onclick="addSteps(1000)">+1000 👣</button>
+        <button class="step-btn" onclick="addSteps(2500)">+2500 🚶</button>
+        <button class="step-btn" onclick="addSteps(5000)">+5000 🏃</button>
+      </div>
+      <button class="step-btn" style="width:100%;margin-top:8px;background:rgba(239,68,68,.2);color:#f87171" onclick="resetSteps()">🔄 Remise à zéro</button>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">🎯 Objectif</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="step-btn" onclick="setGoal(5000)" style="flex:1">5 000</button>
+        <button class="step-btn" onclick="setGoal(8000)" style="flex:1">8 000</button>
+        <button class="step-btn" onclick="setGoal(10000)" style="flex:1">10 000</button>
+        <button class="step-btn" onclick="setGoal(15000)" style="flex:1">15 000</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRANS -->
+  <div id="tab-screen" style="display:none">
+    <div class="alarm" id="alarmBanner">🚨 Budget écran dépassé ! Pose ton téléphone MAINTENANT !</div>
+    <div class="glass-card">
+      <div class="card-title">⏱️ Chronomètre écran en direct</div>
+      <div style="text-align:center;margin-bottom:12px">
+        <div id="screenLiveTimer" style="font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent">00:00:00</div>
+        <div id="screenStatusLabel" style="font-size:12px;opacity:.6;margin-top:4px">Chrono arrêté</div>
+      </div>
+      <div class="action-btns" style="margin-bottom:10px">
+        <button class="action-btn btn-danger" id="screenStartBtn" onclick="toggleScreenTimer()">▶ Démarrer</button>
+        <button class="action-btn btn-success" onclick="resetScreenTime()">🔄 Reset</button>
+      </div>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">📵 Budget écran du jour</div>
+      <div class="budget-display">
+        <div class="budget-item"><div class="budget-num" id="screenUsed" style="color:#f87171">0min</div><div class="budget-lbl">Utilisé</div></div>
+        <div class="budget-item"><div class="budget-num" id="screenLeft" style="color:#34d399">2h 00</div><div class="budget-lbl">Restant</div></div>
+        <div class="budget-item"><div class="budget-num" id="budgetPct" style="color:#a78bfa">0%</div><div class="budget-lbl">Consommé</div></div>
+      </div>
+      <div class="budget-bar-wrap"><div class="budget-bar-fill" id="budgetBar" style="width:0%;background:#34d399"></div></div>
+      <div class="action-btns">
+        <button class="action-btn btn-info" onclick="setBudgetFromSelect()">⏱️ Changer limite</button>
+        <button class="action-btn btn-purple" onclick="forceBreak()">🧘 Pause forcée</button>
+      </div>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">🔒 Règles détox</div>
+      <div class="detox-row"><div><div class="detox-lbl">🌅 Matin sans écran</div><div class="detox-sub">30 min après le réveil</div></div><div class="toggle on" id="tog1" onclick="this.classList.toggle('on')"></div></div>
+      <div class="detox-row"><div><div class="detox-lbl">🍽️ Repas sans écran</div><div class="detox-sub">Téléphone face contre table</div></div><div class="toggle on" id="tog2" onclick="this.classList.toggle('on')"></div></div>
+      <div class="detox-row"><div><div class="detox-lbl">🏃 Sport sans écran</div><div class="detox-sub">Musique autorisée</div></div><div class="toggle on" id="tog3" onclick="this.classList.toggle('on')"></div></div>
+      <div class="detox-row"><div><div class="detox-lbl">🌙 1h avant dodo</div><div class="detox-sub">Mode nuit dès 23h30</div></div><div class="toggle on" id="tog4" onclick="this.classList.toggle('on')"></div></div>
+      <div class="detox-row"><div><div class="detox-lbl">🚫 Max 1h réseaux</div><div class="detox-sub">Facebook & Instagram combinés</div></div><div class="toggle on" id="tog5" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">⚡ Limite quotidienne</div>
+      <select id="budgetSelect" style="width:100%;padding:10px;font-size:13px" onchange="setBudgetFromSelect()">
+        <option value="60">1 heure</option>
+        <option value="90">1h 30</option>
+        <option value="120" selected>2 heures</option>
+        <option value="180">3 heures</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- FOCUS -->
+  <div id="tab-focus" style="display:none">
+    <div class="glass-card">
+      <div class="card-title" style="justify-content:center">🎯 Pomodoro</div>
+      <div class="pomo-label" id="pomoLabel">Concentration — 25 minutes</div>
+      <div class="pomo-timer" id="pomoTimer">25:00</div>
+      <div class="pomo-btns">
+        <button class="pomo-btn pomo-start" id="pomoBtn" onclick="togglePomo()">▶ Démarrer</button>
+        <button class="pomo-btn pomo-reset" onclick="resetPomo()">↺ Reset</button>
+      </div>
+      <div class="pomo-dots" id="pomoDots">
+        <div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div>
+      </div>
+      <div style="text-align:center;font-size:11px;opacity:.5;margin-top:8px" id="pomoSessions">0 sessions aujourd'hui</div>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">💡 Règles de concentration</div>
+      <div style="font-size:12px;opacity:.7;line-height:2.3">
+        📵 Téléphone retourné pendant 25 min<br>
+        🔕 Toutes les notifications silencieuses<br>
+        💧 Verre d'eau à portée de main<br>
+        ☕ Pause 5 min entre chaque session<br>
+        🏆 4 sessions = grande pause 30 min<br>
+        🎖️ +50 XP par session complétée
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGES -->
+  <div id="tab-badges" style="display:none">
+    <div class="glass-card">
+      <div class="card-title">🏆 Tes badges</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-settings" style="display:none">
+    <div class="glass-card">
+      <div class="card-title">⏰ Horaires</div>
+      <div id="settingsRows"></div>
+    </div>
+    <div class="glass-card">
+      <div class="card-title">🔔 Rappels aléatoires</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:12px;font-weight:500">Intervalle surprise</div><div style="font-size:10px;opacity:.5">Entre chaque rappel inattendu</div></div>
+        <select id="randInterval"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="60">1h</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" style="display:none">
+    <div class="section-lbl">Aujourd'hui</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<div class="notif" id="notifBanner">
+  <div class="notif-icon" id="notifIcon"></div>
+  <div style="flex:1"><div class="notif-title" id="notifTitle"></div><div class="notif-text" id="notifText"></div></div>
+  <button class="notif-close" onclick="hideNotif()">✕</button>
+</div>
+
+<script>
+const cats=[
+  {id:'wakeup',name:'Réveil',icon:'⏰',color:'#fbbf24',bg:'rgba(251,191,36,.2)',section:'🌅 Routine',times:['10:00'],xp:10,messages:['Debout champ ! La journée t\'attend 🌅']},
+  {id:'stretch',name:'Étirements',icon:'🤸',color:'#34d399',bg:'rgba(52,211,153,.2)',section:'🌅 Routine',times:['10:15'],xp:15,messages:['10 min d\'étirements — corps remercié !']},
+  {id:'shower',name:'Douche froide',icon:'🚿',color:'#06b6d4',bg:'rgba(6,182,212,.2)',section:'🌅 Routine',times:['10:30'],xp:20,messages:['Douche froide = boost maximal ❄️']},
+  {id:'vitamins',name:'Vitamines',icon:'💊',color:'#a78bfa',bg:'rgba(167,139,250,.2)',section:'🥗 Nutrition',times:['10:00'],xp:10,messages:['Vitamines et compléments — go !']},
+  {id:'meals',name:'Repas',icon:'🍽️',color:'#fb923c',bg:'rgba(251,146,60,.2)',section:'🥗 Nutrition',times:['10:00','16:00','20:00'],xp:15,messages:['Mange bien — sans écran ! 🥗']},
+  {id:'fruits',name:'Fruits & légumes',icon:'🥦',color:'#4ade80',bg:'rgba(74,222,128,.2)',section:'🥗 Nutrition',times:['12:00','17:00'],xp:15,messages:['5 fruits et légumes — t\'en es où ?']},
+  {id:'nosugar',name:'Pas de sucre',icon:'🚫',color:'#f87171',bg:'rgba(248,113,113,.2)',section:'🥗 Nutrition',times:['20:00'],xp:20,messages:['Résiste ! Pas de sucre ce soir 💪']},
+  {id:'water',name:'Hydratation',icon:'💧',color:'#38bdf8',bg:'rgba(56,189,248,.2)',section:'💪 Corps',times:['10:00','12:00','14:00','16:00','18:00','20:00'],xp:10,messages:['Bois un grand verre d\'eau 💧']},
+  {id:'sport',name:'Sport 19h',icon:'🏃',color:'#4ecdc4',bg:'rgba(78,205,196,.2)',section:'💪 Corps',times:['18:30','19:00'],xp:30,messages:['C\'est l\'heure du sport ! Allez 🏃']},
+  {id:'skin',name:'Soins du corps',icon:'🧴',color:'#fb923c',bg:'rgba(251,146,60,.2)',section:'💪 Corps',times:['10:30','20:30'],xp:15,messages:['Ton rituel de soins t\'attend !']},
+  {id:'social',name:'Stop réseaux',icon:'📵',color:'#f87171',bg:'rgba(248,113,113,.2)',section:'📵 Écrans',times:['09:00','11:00','14:00','17:00','20:00'],xp:25,messages:['⚠️ STOP le scroll ! Pose le téléphone.','1h MAX réseaux sociaux — respect !']},
+  {id:'bluelight',name:'Mode nuit',icon:'🌙',color:'#818cf8',bg:'rgba(129,140,248,.2)',section:'📵 Écrans',times:['22:00'],xp:10,messages:['Mode nuit activé — protège ton sommeil.']},
+  {id:'meditation',name:'Méditation',icon:'🧘',color:'#c084fc',bg:'rgba(192,132,252,.2)',section:'🧠 Mental',times:['11:00','21:00'],xp:20,messages:['5 min de respiration profonde 🧘']},
+  {id:'gratitude',name:'Gratitude',icon:'🙏',color:'#f472b6',bg:'rgba(244,114,182,.2)',section:'🧠 Mental',times:['21:30'],xp:15,messages:['Écris 3 choses positives aujourd\'hui 🙏']},
+  {id:'reading',name:'Lecture',icon:'📚',color:'#818cf8',bg:'rgba(129,140,248,.2)',section:'🧠 Mental',times:['23:00'],xp:20,messages:['20 min de lecture — pas d\'écrans 📚']},
+  {id:'todo',name:'Planification',icon:'📋',color:'#38bdf8',bg:'rgba(56,189,248,.2)',section:'📋 Organisation',times:['10:30'],xp:15,messages:['Planifie ta journée — 3 priorités max.']},
+  {id:'cleanup',name:'Rangement',icon:'🧹',color:'#a3e635',bg:'rgba(163,230,53,.2)',section:'📋 Organisation',times:['23:30'],xp:10,messages:['10 min de rangement avant dodo 🧹']},
+  {id:'call',name:'Appeler proche',icon:'📞',color:'#f87171',bg:'rgba(248,113,113,.2)',section:'📋 Organisation',times:['17:00'],xp:20,messages:['Appelle quelqu\'un que tu aimes ❤️']},
+  {id:'sleep',name:'Sommeil',icon:'😴',color:'#818cf8',bg:'rgba(129,140,248,.2)',section:'🌅 Routine',times:['00:00','00:30'],xp:25,messages:['Au lit ! Pose le téléphone 😴']}
+];
+
+const sections=[...new Set(cats.map(c=>c.section))];
+const badges=[
+  {id:'first',icon:'🌟',name:'Premier pas',desc:'1 habitude accomplie',xpNeeded:0,doneNeeded:1},
+  {id:'streak3',icon:'🔥',name:'En feu',desc:'3 jours de suite',xpNeeded:0,doneNeeded:0},
+  {id:'hydro',icon:'💧',name:'Hydraté',desc:'Eau 5 fois',xpNeeded:0,doneNeeded:0},
+  {id:'athlete',icon:'🏃',name:'Athlète',desc:'Sport 7 fois',xpNeeded:0,doneNeeded:0},
+  {id:'zen',icon:'🧘',name:'Zen master',desc:'10 méditations',xpNeeded:0,doneNeeded:0},
+  {id:'reader',icon:'📚',name:'Lecteur',desc:'5 sessions lecture',xpNeeded:0,doneNeeded:0},
+  {id:'detox',icon:'📵',name:'Digital detox',desc:'Stop réseaux 5x',xpNeeded:0,doneNeeded:0},
+  {id:'lvl5',icon:'⚡',name:'Niveau 5',desc:'Atteindre niveau 5',xpNeeded:400,doneNeeded:0},
+  {id:'perfect',icon:'💎',name:'Parfait',desc:'100% en 1 jour',xpNeeded:0,doneNeeded:cats.length}
+];
+
+let done={},history=[],timers=[],notifTimeout;
+let xp=0,streaks={},counters={water:0,sport:0,meditation:0,reading:0,social:0};
+let screenMinutes=0,budgetMinutes=120,screenRunning=false,screenInterval=null,lastWarningHour=0;
+let pomoRunning=false,pomoSeconds=25*60,pomoBreak=false,pomoSessions=0,pomoInterval=null;
+let steps=0,stepsGoal=8000;
+let weekData=[0,0,0,0,0,0,0];
+let unlockedBadges=new Set();
+
+const quotes=["Discipline = liberté. Commence maintenant 💪","Ton futur toi te remerciera.","Chaque habitude est un vote pour qui tu veux devenir.","Les champions font ce qu'ils n'ont pas envie de faire.","Pas d'excuses. Juste des résultats. 🔥"];
+document.getElementById('motivQuote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+
+function formatDate(){const d=new Date(),days=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],months=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];return`${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} · ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`}
+function updateDate(){document.getElementById('dateBar').textContent=formatDate()}
+
+function getLevel(){return Math.floor(xp/100)+1}
+function getXPInLevel(){return xp%100}
+function updateXP(){
+  const lvl=getLevel(),pct=getXPInLevel();
+  document.getElementById('levelBadge').textContent=`⚡ Niveau ${lvl}`;
+  document.getElementById('xpLabel').textContent=`${getXPInLevel()} / 100 XP`;
+  document.getElementById('xpBar').style.width=pct+'%';
+  document.getElementById('xpPts').textContent=`Total: ${xp} XP — Niveau ${lvl}`;
+}
+
+function getNextTime(times){const now=new Date(),hm=now.getHours()*60+now.getMinutes();for(let t of times){const[h,m]=t.split(':').map(Number);if(h*60+m>hm)return t}return times[0]}
+
+function renderHabits(){
+  const container=document.getElementById('allHabits');container.innerHTML='';
+  sections.forEach(sec=>{
+    const secCats=cats.filter(c=>c.section===sec);
+    const lbl=document.createElement('div');lbl.className='section-lbl';lbl.textContent=sec;container.appendChild(lbl);
+    const grid=document.createElement('div');grid.className='habits-grid';
+    secCats.forEach(cat=>{
+      const isDone=done[cat.id];const streak=streaks[cat.id]||0;
+      const card=document.createElement('div');card.className='habit-card'+(isDone?' done':'');
+      card.innerHTML=`<div class="habit-top"><div class="habit-icon" style="background:${cat.bg}">${cat.icon}</div><div class="habit-check ${isDone?'active':''}" onclick="toggleDone('${cat.id}')">✓</div></div><div class="habit-name">${cat.name}</div><div class="habit-streak">${streak>0?'🔥'+streak+' jours':'⏰ '+getNextTime(cat.times)}</div><div class="habit-bar"><div class="habit-bar-fill" style="width:${isDone?100:0}%;background:${cat.color}"></div></div>`;
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+}
+
+function toggleDone(id){
+  done[id]=!done[id];
+  const cat=cats.find(c=>c.id===id);
+  if(done[id]){
+    xp+=cat.xp;
+    streaks[id]=(streaks[id]||0)+1;
+    if(cat.id==='water')counters.water++;
+    if(cat.id==='sport')counters.sport++;
+    if(cat.id==='meditation')counters.meditation++;
+    if(cat.id==='reading')counters.reading++;
+    if(cat.id==='social')counters.social++;
+    history.push({...cat,time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),status:'+'+cat.xp+' XP ✅'});
+    showXPPop(cat.xp);
+    checkBadges();
+  } else {
+    xp=Math.max(0,xp-cat.xp);
+    streaks[id]=Math.max(0,(streaks[id]||1)-1);
+  }
+  updateXP();updateStats();renderHabits();renderHistory();updateWeek();
+}
+
+function showXPPop(pts){
+  showNotif({icon:'⚡',bg:'rgba(167,139,250,.3)'},'+'+pts+' XP gagné ! Continue comme ça 🔥','Bien joué !',false);
+}
+
+function updateStats(){
+  const d=Object.values(done).filter(Boolean).length,total=cats.length;
+  const maxStreak=Math.max(0,...Object.values(streaks));
+  document.getElementById('s1').textContent=d;
+  document.getElementById('s2').textContent=total-d;
+  document.getElementById('s3').textContent=maxStreak+'🔥';
+  document.getElementById('s4').textContent=Math.round(d/total*100)+'%';
+}
+
+function checkBadges(){
+  const d=Object.values(done).filter(Boolean).length;
+  const checks=[
+    ['first',d>=1],['streak3',Math.max(0,...Object.values(streaks))>=3],
+    ['hydro',counters.water>=5],['athlete',counters.sport>=7],
+    ['zen',counters.meditation>=10],['reader',counters.reading>=5],
+    ['detox',counters.social>=5],['lvl5',getLevel()>=5],
+    ['perfect',d>=cats.length]
+  ];
+  checks.forEach(([id,cond])=>{
+    if(cond&&!unlockedBadges.has(id)){
+      unlockedBadges.add(id);
+      const b=badges.find(x=>x.id===id);
+      if(b)showNotif({icon:b.icon,bg:'rgba(167,139,250,.3)'},'Badge débloqué : '+b.name+' ! 🎉','🏆 Nouveau badge',false);
+    }
+  });
+  renderBadges();
+}
+
+function renderBadges(){
+  document.getElementById('badgesGrid').innerHTML=badges.map(b=>`
+    <div class="badge-card ${unlockedBadges.has(b.id)?'unlocked':''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div style="font-size:9px;opacity:.4;margin-top:2px">${b.desc}</div>
+    </div>`).join('');
+}
+
+function renderHistory(){
+  const l=document.getElementById('historyList');
+  if(!history.length){l.innerHTML='<div class="empty">Aucune activité pour l\'instant.</div>';return}
+  l.innerHTML=[...history].reverse().map(h=>`<div class="hist-card"><div style="font-size:18px">${h.icon}</div><div><div class="hist-name">${h.name}</div><div class="hist-time">${h.time}</div></div><div class="hist-status" style="background:${h.bg};color:${h.color}">${h.status}</div></div>`).join('');
+}
+
+function renderSettings(){
+  document.getElementById('settingsRows').innerHTML=cats.map(cat=>`<div class="set-row"><div class="set-icon" style="background:${cat.bg}">${cat.icon}</div><div class="set-name">${cat.name}</div><input type="time" value="${cat.times[0]}" onchange="updateTime('${cat.id}',this.value)"></div>`).join('');
+}
+
+function updateTime(id,val){const cat=cats.find(c=>c.id===id);if(cat)cat.times[0]=val}
+
+function updateWeek(){
+  const today=new Date().getDay();
+  weekData[today]=Object.values(done).filter(Boolean).length;
+  const max=Math.max(...weekData,1);
+  const bars=document.getElementById('weekBars');
+  const days=document.getElementById('weekDays');
+  const dayNames=['D','L','M','M','J','V','S'];
+  bars.innerHTML=weekData.map((v,i)=>`<div class="week-bar-wrap"><div class="week-bar" style="height:${Math.round(v/max*70)+4}px;opacity:${i===today?1:.5}"></div></div>`).join('');
+  days.innerHTML=weekData.map((_,i)=>`<div style="flex:1;text-align:center;font-size:10px;opacity:${i===today?1:.4}">${dayNames[i]}</div>`).join('');
+}
+
+/* STEPS */
+function updateStepsUI(){
+  const pct=Math.min(100,Math.round(steps/stepsGoal*100));
+  document.getElementById('stepsNum').textContent=steps.toLocaleString();
+  document.getElementById('stepsGoal').textContent=stepsGoal.toLocaleString();
+  document.getElementById('stepsPct').textContent=pct+'% de l\'objectif';
+  const offset=408-(408*pct/100);
+  document.getElementById('stepCircle').style.strokeDashoffset=offset;
+  if(steps>=stepsGoal&&!unlockedBadges.has('steps_done')){showNotif({icon:'👣',bg:'rgba(52,211,153,.2)'},'Objectif atteint ! '+steps.toLocaleString()+' pas 🎉','Bravo !',false)}
+}
+function addSteps(n){steps+=n;xp+=5;updateXP();updateStepsUI()}
+function resetSteps(){steps=0;updateStepsUI()}
+function setGoal(g){stepsGoal=g;updateStepsUI()}
+
+/* SCREEN */
+function toggleScreenTimer(){
+  if(screenRunning){
+    clearInterval(screenInterval);screenRunning=false;
+    document.getElementById('screenStartBtn').textContent='▶ Démarrer';
+    document.getElementById('screenStatusLabel').textContent='Chrono arrêté ⏸';
+    document.getElementById('screenStartBtn').className='action-btn btn-danger';
+  } else {
+    screenRunning=true;
+    document.getElementById('screenStartBtn').textContent='⏸ Pause';
+    document.getElementById('screenStatusLabel').textContent='⏱️ Temps écran en cours...';
+    document.getElementById('screenStartBtn').className='action-btn btn-success';
+    screenInterval=setInterval(tickScreen,1000);
+  }
+}
+let screenSeconds=0;
+function tickScreen(){
+  screenSeconds++;
+  screenMinutes=Math.floor(screenSeconds/60);
+  // Update live timer display
+  const h=Math.floor(screenSeconds/3600);
+  const m=Math.floor((screenSeconds%3600)/60);
+  const s=screenSeconds%60;
+  document.getElementById('screenLiveTimer').textContent=
+    h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0')+':'+s.toString().padStart(2,'0');
+  // Change color based on usage
+  const pct=screenMinutes/budgetMinutes;
+  const color=pct<0.5?'linear-gradient(90deg,#34d399,#60a5fa)':pct<0.8?'linear-gradient(90deg,#fbbf24,#fb923c)':'linear-gradient(90deg,#f87171,#ef4444)';
+  document.getElementById('screenLiveTimer').style.background=color;
+  document.getElementById('screenLiveTimer').style['-webkit-background-clip']='text';
+  updateScreenUI();
+  // Warning every hour AFTER 2h budget
+  const totalHours=Math.floor(screenMinutes/60);
+  if(screenMinutes>=budgetMinutes){
+    const extraHours=Math.floor((screenMinutes-budgetMinutes)/60);
+    if(extraHours>lastWarningHour||(screenMinutes===budgetMinutes&&lastWarningHour===0)){
+      lastWarningHour=extraHours||1;
+      triggerScreenAlarm(extraHours);
+    }
+  }
+  // Every hour warning after budget
+  if(screenMinutes>0&&screenMinutes%60===0&&screenMinutes>=budgetMinutes){
+    triggerScreenAlarm(Math.floor((screenMinutes-budgetMinutes)/60)+1);
+  }
+}
+function triggerScreenAlarm(extra){
+  const msgs=[
+    '🪦 Tu gâches ta vie dans le virtuel. T\'as pas de vie réelle ?',
+    '😤 Les gens qui réussissent ne scrollent pas. POSE ÇA !',
+    '💀 Ta vraie vie passe sans toi pendant que tu fixes un écran.',
+    '🤦 Tu deviens un zombie du virtuel. RÉVEILLE-TOI !',
+    '😡 Chaque minute sur cet écran = une minute de ta vie PERDUE.',
+    '🤡 T\'as vraiment rien de mieux à faire de ta vie ?',
+    '🪦 Bravo, tu viens de perdre une autre heure de ta vie.',
+  ];
+  const msg=msgs[Math.min(extra,msgs.length-1)];
+  showNotif({icon:'🚨',bg:'rgba(239,68,68,.3)'},msg,'⚠️ DÉPASSEMENT ÉCRAN',true);
+  if(Notification.permission==='granted')new Notification('🚨 ALERTE ÉCRAN',{body:msg});
+  // Vibrate if available
+  if(navigator.vibrate)navigator.vibrate([500,200,500,200,500]);
+}
+
+  const pct=Math.min(100,Math.round(screenMinutes/budgetMinutes*100));
+  document.getElementById('screenUsed').textContent=fmt(screenMinutes);
+  document.getElementById('screenLeft').textContent=fmt(Math.max(0,budgetMinutes-screenMinutes));
+  document.getElementById('budgetPct').textContent=pct+'%';
+  const bar=document.getElementById('budgetBar');
+  bar.style.width=pct+'%';bar.style.background=pct<60?'#34d399':pct<85?'#fbbf24':'#f87171';
+  const alarm=document.getElementById('alarmBanner');
+  alarm.classList.toggle('show',pct>=100);alarm.style.display=pct>=100?'flex':'none';
+}
+function resetScreenTime(){
+  clearInterval(screenInterval);screenRunning=false;screenSeconds=0;screenMinutes=0;lastWarningHour=0;
+  document.getElementById('screenLiveTimer').textContent='00:00:00';
+  document.getElementById('screenLiveTimer').style.background='linear-gradient(90deg,#f87171,#fbbf24)';
+  document.getElementById('screenStartBtn').textContent='▶ Démarrer';
+  document.getElementById('screenStatusLabel').textContent='Chrono arrêté';
+  document.getElementById('screenStartBtn').className='action-btn btn-danger';
+  updateScreenUI();
+}
+function setBudgetFromSelect(){budgetMinutes=parseInt(document.getElementById('budgetSelect').value);updateScreenUI()}
+function forceBreak(){showNotif({icon:'🧘',bg:'rgba(167,139,250,.2)'},'Pose ton téléphone. Respire 5 fois. Maintenant. 🧘','PAUSE FORCÉE',true)}
+
+/* POMODORO */
+function togglePomo(){
+  if(pomoRunning){clearInterval(pomoInterval);pomoRunning=false;document.getElementById('pomoBtn').textContent='▶ Reprendre'}
+  else{pomoRunning=true;document.getElementById('pomoBtn').textContent='⏸ Pause';pomoInterval=setInterval(tickPomo,1000)}
+}
+function tickPomo(){
+  pomoSeconds--;
+  if(pomoSeconds<=0){
+    clearInterval(pomoInterval);pomoRunning=false;
+    if(!pomoBreak){
+      pomoSessions++;xp+=50;updateXP();
+      pomoBreak=true;pomoSeconds=5*60;
+      document.getElementById('pomoLabel').textContent='Pause — 5 minutes ☕';
+      showNotif({icon:'☕',bg:'rgba(251,191,36,.2)'},'Super ! 25 min de focus. Pause méritée ☕','Bravo !',false);
+      const dots=document.querySelectorAll('.pomo-dot');
+      if(dots[pomoSessions%4-1])dots[pomoSessions%4-1].classList.add('done');
+    } else {
+      pomoBreak=false;pomoSeconds=25*60;
+      document.getElementById('pomoLabel').textContent='Concentration — 25 minutes';
+      showNotif({icon:'🎯',bg:'rgba(167,139,250,.2)'},'C\'est reparti ! 25 min de focus total 🎯','Focus !',false);
+    }
+    document.getElementById('pomoBtn').textContent='▶ Démarrer';
+    document.getElementById('pomoSessions').textContent=pomoSessions+' session'+(pomoSessions>1?'s':'')+' aujourd\'hui';
+  }
+  const m=Math.floor(pomoSeconds/60),s=pomoSeconds%60;
+  document.getElementById('pomoTimer').textContent=m.toString().padStart(2,'0')+':'+s.toString().padStart(2,'0');
+}
+function resetPomo(){clearInterval(pomoInterval);pomoRunning=false;pomoSeconds=25*60;pomoBreak=false;document.getElementById('pomoTimer').textContent='25:00';document.getElementById('pomoLabel').textContent='Concentration — 25 minutes';document.getElementById('pomoBtn').textContent='▶ Démarrer';document.querySelectorAll('.pomo-dot').forEach(d=>d.classList.remove('done'))}
+
+/* NOTIF */
+function showNotif(cat,msg,title,urgent){
+  document.getElementById('notifIcon').style.background=cat.bg;
+  document.getElementById('notifIcon').innerHTML=`<span style="font-size:18px">${cat.icon}</span>`;
+  document.getElementById('notifTitle').textContent=title||cat.name||'';
+  document.getElementById('notifText').textContent=msg||'';
+  const b=document.getElementById('notifBanner');
+  b.classList.toggle('urgent',urgent);b.classList.add('show');
+  clearTimeout(notifTimeout);notifTimeout=setTimeout(hideNotif,urgent?8000:4000);
+  history.push({icon:cat.icon,name:title||'Rappel',bg:cat.bg,color:'white',time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),status:'🔔'});
+  renderHistory();
+}
+function hideNotif(){document.getElementById('notifBanner').classList.remove('show')}
+function askPermission(){
+  if('Notification' in window){
+    Notification.requestPermission().then(p=>{
+      if(p==='granted'){
+        const b=document.getElementById('permBtn');
+        b.style.background='linear-gradient(135deg,#34d399,#059669)';
+        b.innerHTML='✅ Notifications activées !';
+        scheduleAll();
+      }
+    });
+  }
+}
+function fireReminder(cat){
+  const msg=cat.messages[Math.floor(Math.random()*cat.messages.length)];
+  showNotif({icon:cat.icon,bg:cat.bg},msg,cat.name,cat.id==='social');
+  if(Notification.permission==='granted')new Notification(cat.name,{body:msg});
+}
+function scheduleAll(){
+  timers.forEach(clearTimeout);timers=[];
+  const now=new Date();
+  cats.forEach(cat=>{cat.times.forEach(t=>{
+    const[h,m]=t.split(':').map(Number);const target=new Date();target.setHours(h,m,0,0);
+    let delay=target-now;if(delay<0)delay+=86400000;
+    timers.push(setTimeout(()=>fireReminder(cat),delay));
+  })});
+  scheduleSportWarnings();
+  scheduleMealWarnings();
+  scheduleRandom();
+}
+
+const sportMsgs=[
+  '🏃 16h passé ! T\'as pas encore bougé aujourd\'hui. LÈVE-TOI !',
+  '😤 17h... Toujours pas de sport ? Tu attends quoi exactement ?',
+  '💀 18h et tu n\'as pas bougé. Tu deviens un canapé ambulant.',
+  '🤦 19h ! C\'est l\'heure du sport. Pas d\'excuse. Enfile tes baskets MAINTENANT.',
+  '😡 20h sans sport. Les champions s\'entraînent même quand ils n\'ont pas envie.',
+  '🪦 21h... Tu as encore raté ta séance. Demain, pas d\'excuse.',
+  '🤡 Une autre journée sans sport. Bravo champion du canapé 👏',
+];
+
+function scheduleMealWarnings(){
+  const now=new Date();
+  const mealWarnings=[
+    // Petit-déj 10h
+    {h:10, min:0,  msg:'🍳 10h — C\'est l\'heure du petit-déj ! Œufs, fruits, yaourt... Lance ta journée !'},
+    {h:10, min:30, msg:'⚠️ 10h30 et t\'as pas encore mangé ? Le petit-déj est LA base — mange maintenant !'},
+    {h:11, min:0,  msg:'😤 11h sans petit-déj = énergie zéro, concentration zéro. Ton cerveau réclame du carburant !'},
+    {h:12, min:0,  msg:'😡 Midi et toujours pas de petit-déj ? Tu te nourris comment exactement ?'},
+    // Déjeuner 16h
+    {h:15, min:30, msg:'🥗 16h approche ! Prépare un repas équilibré : protéines + légumes + glucides sains.'},
+    {h:16, min:0,  msg:'🍽️ 16h — C\'est l\'heure du déjeuner ! Protéines + légumes = énergie pour la soirée 💪'},
+    {h:16, min:30, msg:'⚠️ T\'as pas encore mangé ? Manger à heures fixes = métabolisme au top !'},
+    {h:17, min:0,  msg:'😡 17h et t\'as pas déjeuné ? Tu vas grignoter des cochonneries ce soir. MANGE !'},
+    {h:18, min:0,  msg:'💀 18h sans déjeuner... Ton corps est en mode famine. C\'est mauvais pour le métabolisme !'},
+    // Dîner 20h
+    {h:19, min:30, msg:'🥦 20h approche ! Prépare un dîner léger : légumes + protéines maigres. Pas de féculents lourds.'},
+    {h:20, min:0,  msg:'🍽️ 20h — Dîner ! Mange léger et équilibré. Ton sommeil en dépend 😴'},
+    {h:20, min:30, msg:'⚠️ T\'as pas encore dîné ? Mange maintenant sinon tu vas grignoter jusqu\'à minuit !'},
+    {h:21, min:0,  msg:'😤 21h sans dîner... Mange quelque chose de sain avant qu\'il soit trop tard !'},
+    {h:22, min:0,  msg:'🚫 22h — Si t\'as faim : œuf, yaourt ou légumes SEULEMENT. Pas de sucres ni féculents !'},
+  ];
+  mealWarnings.forEach(({h, min=0, msg})=>{
+    const target=new Date();target.setHours(h,min,0,0);
+    let delay=target-now;if(delay<0)delay+=86400000;
+    timers.push(setTimeout(()=>{
+      if(!done['meals']){
+        showNotif({icon:'🍽️',bg:'rgba(251,146,60,.2)'},msg,'⚠️ Repas oublié !',true);
+        if(Notification.permission==='granted')new Notification('⚠️ Repas oublié !',{body:msg});
+        if(navigator.vibrate)navigator.vibrate([300,100,300]);
+      }
+    },delay));
+  });
+}
+  const now=new Date();
+  const startHour=16;
+  for(let i=0;i<sportMsgs.length;i++){
+    const target=new Date();
+    target.setHours(startHour+i,0,0,0);
+    let delay=target-now;
+    if(delay<0)delay+=86400000;
+    timers.push(setTimeout(()=>{
+      if(!done['sport']){
+        const msg=sportMsgs[i];
+        showNotif({icon:'🏃',bg:'rgba(78,205,196,.2)'},msg,'⚠️ Sport non fait !',true);
+        if(Notification.permission==='granted')new Notification('⚠️ Sport non fait !',{body:msg});
+        if(navigator.vibrate)navigator.vibrate([300,100,300]);
+      }
+    },delay));
+  }
+}
+function scheduleRandom(){
+  const ms=parseInt(document.getElementById('randInterval').value)*60000;
+  const rand=cats[Math.floor(Math.random()*cats.length)];
+  setTimeout(()=>{fireReminder(rand);scheduleRandom()},ms+Math.random()*ms*.4);
+}
+function showTab(tab){
+  ['dash','steps','screen','focus','badges','settings','history'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'':'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['dash','steps','screen','focus','badges','settings','history'][i]===tab);
+  });
+}
+
+updateDate();setInterval(updateDate,30000);
+updateScreenUI();updateStepsUI();updateXP();
+renderHabits();renderSettings();renderHistory();renderBadges();updateStats();updateWeek();
+</script>
+</body>
+</html>
